@@ -2,7 +2,6 @@
 #define COMMON_H
 
 #include "Arduino.h"
-#include "datatypes.h"
 
 // SMV
 // define the data struct globally, make it accessible to everything

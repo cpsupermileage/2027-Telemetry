@@ -6,6 +6,8 @@
 
 #define MAX_PACKETS_PER_SECOND 20
 
+const char *hex = "0123456789ABCDEF";
+
 void setup()
 {
     Serial.begin(115200);
@@ -20,17 +22,15 @@ void setup()
     pinMode(LED_BUILTIN, OUTPUT);
     digitalWrite(LED_BUILTIN, HIGH); // LOW turns the light on, HIGH turns it off
 
-    log(F("===== Finished Setup ====="));
+    log(F("===== Finished Setup =====\n"));
 }
-
-unsigned long time_prev = 0;
-unsigned long time_now = 0;
 
 void loop()
 {
-    unsigned long time_start = micros();
+    unsigned long time_start = millis();
 
-    data_packet data = {0};
+    data_packet data;
+    memset(&data, 0, sizeof(data_packet));
 
     // Get vesc values
     boolean vesc_success = vesc_populate(&data);
@@ -46,15 +46,26 @@ void loop()
 
     // TODO update bluetooth
 
-    // Send it all away
-    // convert to hex string
-    char hex_str[sizeof(data_packet) + 1];
-    char *p = hex_str;
-    for (int i = 0; i < sizeof(data_packet); i++)
-        p += sprintf(p, "%02X", ((unsigned char *)&data)[i]);
-    // Log and send over radio
-    log("[DATA]: %s\n", hex_str);
+    if (true) // If anything succeeds
+    {
+        // Send it all away
+        // convert to hex string (2 chars per byte plus ending \0)
+        char hex_str[sizeof(data_packet) * 2 + 1];
+        char *pout = hex_str;
+        u_int8_t *pin = (u_int8_t *)&data;
+        for (int i = 0; i < sizeof(data_packet); i++)
+        {
+            *pout++ = hex[(*pin >> 4) & 0xF];
+            *pout++ = hex[(*pin++) & 0xF];
+        }
+        *pout = 0;
+        // Log and send over radio
+        log("[DATA] %s\n", hex_str);
+    }
 
-    // Wait for next process
-    delayMicroseconds((1000 * 1000 / MAX_PACKETS_PER_SECOND) - (micros() - time_start));
+    // Wait to do the next packet
+    while (millis() - time_start < 1000 / MAX_PACKETS_PER_SECOND)
+        ;
+
+    return;
 }

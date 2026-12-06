@@ -66,6 +66,21 @@ void SD_setup()
 
     Serial.print("[SD] Set Index file to ");
     Serial.println(file_index);
+
+    if (!SD.exists("/logs"))
+    {
+        if (SD.mkdir("/logs"))
+            Serial.println("[SD] Created dir /logs");
+        else
+            Serial.println("[SD] Error: Failed to create dir /logs");
+    }
+    if (!SD.exists("/data"))
+    {
+        if (SD.mkdir("/data"))
+            Serial.println("[SD] Created dir /data");
+        else
+            Serial.println("[SD] Error: Failed to create dir /data");
+    }
 }
 
 void SD_log(char *data)
@@ -76,7 +91,7 @@ void SD_log(char *data)
     f.print(data);
     f.close();
 
-    Serial.printf("[SD] Logged msg to file %s \n", buf);
+    Serial.printf("[SD] Logged msg to file %s\n", buf);
 }
 
 void SD_log(data_packet *data)
@@ -108,5 +123,5 @@ void SD_log(data_packet *data)
     f.print("\n");
     f.close();
 
-    Serial.printf("[SD] Logged %d bytes to file %s \n", sizeof(data), buf);
+    Serial.printf("[SD] Logged data to file %s\n", buf);
 }

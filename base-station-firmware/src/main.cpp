@@ -24,7 +24,7 @@ void loop()
     SD_log(msg);
 
     // If the line contains motor data, parse the hex bytes and log it in a special way
-    if (strncmp("[DATA]: ", msg, 8) == 0)
+    if (strncmp("[DATA] ", msg, 7) == 0)
     {
         // Process data row
         u_int8_t data[sizeof(data_packet)];
@@ -33,7 +33,7 @@ void loop()
         // Decode hex message
         for (int i = 0; i < sizeof(data_packet) * 2; i++)
         {
-            char c = msg[8 + i];
+            char c = msg[7 + i];
             int value = 0;
             if (c >= '0' && c <= '9')
                 value = (c - '0');

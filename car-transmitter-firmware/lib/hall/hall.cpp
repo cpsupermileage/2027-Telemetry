@@ -25,7 +25,7 @@ void hall_setup()
     // This will never run the network stack because it runs on core 0, while all this runs on core 1
     attachInterrupt(HALL_PIN, hall_isr, FALLING);
     pinMode(HALL_PIN, INPUT_PULLUP);
-    log(F("[HALL] Initialized"));
+    log(F("[HALL] Initialized\n"));
 }
 
 unsigned long hall_getTacho()

@@ -27,11 +27,11 @@ void radio_setup()
     int state = radio.begin(915.0F, 250.0F, 11U, 5U, SYNC_WORD, 22);
     if (state == RADIOLIB_ERR_NONE)
     {
-        Serial.println(F("[LORA] success!"));
+        Serial.println(F("success!"));
     }
     else
     {
-        Serial.print(F("[LORA] failed, code "));
+        Serial.print(F("failed, code "));
         Serial.println(state);
         while (true)
             ;
@@ -68,10 +68,10 @@ char *radio_receive()
         }
 
         // print data of the packet
-        Serial.print(F("<== "));
+        Serial.print(F("<<<< "));
         Serial.print(receive_buf);
 
-        Serial.print(F(" (RSSI: "));
+        Serial.print(F("<<<< (RSSI: "));
         Serial.print(radio.getRSSI()); // print RSSI (Received Signal Strength Indicator)
         Serial.print(F(" dBm, SNR: "));
         Serial.print(radio.getSNR()); // print SNR (Signal-to-Noise Ratio)

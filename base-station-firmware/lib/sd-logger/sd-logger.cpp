@@ -68,34 +68,45 @@ void SD_setup()
     Serial.println(file_index);
 }
 
-void SD_write(data_packet data)
+void SD_log(char *data)
 {
-    char buf[12];
-    sprintf(buf, "/%06d.csv", file_index);
+    char buf[17];
+    sprintf(buf, "/logs/%06d.txt", file_index);
     File f = SD.open(buf, FILE_APPEND);
-    f.print(data.tempMOSFET);
+    f.print(data);
+    f.close();
+
+    Serial.printf("[SD] Logged msg to file %s \n", buf);
+}
+
+void SD_log(data_packet *data)
+{
+    char buf[17];
+    sprintf(buf, "/data/%06d.csv", file_index);
+    File f = SD.open(buf, FILE_APPEND);
+    f.print(data->tempMOSFET);
     f.print(",");
-    f.print(data.tempMotor); 
-    f.print(","); 
-    f.print(data.motorCurrent);
-    f.print(","); 
-    f.print(data.inputCurrent); 
-    f.print(","); 
-    f.print(data.dutyCycle); 
+    f.print(data->tempMotor);
     f.print(",");
-    f.print(data.volts);
-    f.print(","); 
-    f.print(data.wattHours); 
-    f.print(","); 
-    f.print(data.error);
-    f.print(","); 
-    f.print(data.tacho); 
+    f.print(data->motorCurrent);
     f.print(",");
-    f.print(data.pdbVolts); 
-    f.print(","); 
-    f.print(data.pdbCurrent); 
+    f.print(data->inputCurrent);
+    f.print(",");
+    f.print(data->dutyCycle);
+    f.print(",");
+    f.print(data->volts);
+    f.print(",");
+    f.print(data->wattHours);
+    f.print(",");
+    f.print(data->error);
+    f.print(",");
+    f.print(data->tacho);
+    f.print(",");
+    f.print(data->pdbVolts);
+    f.print(",");
+    f.print(data->pdbCurrent);
     f.print("\n");
     f.close();
 
-    Serial.printf("[SD] Wrote %d bytes to file %s \n", sizeof(data), buf);
+    Serial.printf("[SD] Logged %d bytes to file %s \n", sizeof(data), buf);
 }

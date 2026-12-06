@@ -2,7 +2,7 @@
 #define LORA_H_
 
 #include <RadioLib.h>
-#include "sd-logger.h"
+
 #define RADIO_SCLK_PIN 5
 #define RADIO_MISO_PIN 3
 #define RADIO_MOSI_PIN 6
@@ -12,7 +12,9 @@
 #define RADIO_BUSY_PIN 34
 
 #define SYNC_WORD 0xB4
+#define LOG_BUFFER_SIZE 257 // Include null byte for strings
 
 void radio_setup();
-void radio_receive();
+char *radio_receive();
+
 #endif

@@ -12,6 +12,7 @@
 #define SDCARD_CS 13
 
 void SD_setup();
-void SD_write(data_packet data);
+void SD_log(char *data);
+void SD_log(data_packet *data);
 
 #endif

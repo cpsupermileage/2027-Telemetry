@@ -6,8 +6,6 @@
 // and "RadioModule" will have the correct pins
 SX1262 radio = new Module(RADIO_CS_PIN, RADIO_DIO1_PIN, RADIO_RST_PIN, RADIO_BUSY_PIN);
 
-#define SMV_SYNC_WORD 0xB4
-
 // save transmission states between loops
 int transmissionState = RADIOLIB_ERR_NONE;
 
@@ -46,7 +44,9 @@ void radio_setup()
     radio.startReceive();
 }
 
-void radio_receive()
+char receive_buf[LOG_BUFFER_SIZE];
+
+char *radio_receive()
 {
     // check if the previous operation finished
     if (operationDone)
@@ -56,31 +56,29 @@ void radio_receive()
 
         radio.startReceive();
 
-        data_packet data;
-        int state = radio.readData((uint8_t*)&data ,sizeof(data));
+        size_t len = radio.getPacketLength();
+        int state = radio.readData((uint8_t *)&receive_buf, len);
+        receive_buf[len] = '\0';
 
-        if (state == RADIOLIB_ERR_NONE)
+        if (state != RADIOLIB_ERR_NONE)
         {
 
-            // packet was successfully received
-            Serial.println(F("[SX1262] Received packet!"));
-
-            // print data of the packet
-            Serial.print(F("[DATA] "));
-            Serial.write((uint8_t*)&data ,sizeof(data));
-
-            // print RSSI (Received Signal Strength Indicator)
-            Serial.print(F("[SX1262] RSSI:\t\t"));
-            Serial.print(radio.getRSSI());
-            Serial.println(F(" dBm"));
-
-            // print SNR (Signal-to-Noise Ratio)
-            Serial.print(F("[SX1262] SNR:\t\t"));
-            Serial.print(radio.getSNR());
-            Serial.println(F(" dB"));
-
-            
-            SD_write(data);
+            Serial.print(F("[LORA]: Error receiving: code "));
+            Serial.println(state);
         }
+
+        // print data of the packet
+        Serial.print(F("<== "));
+        Serial.print(receive_buf);
+
+        Serial.print(F(" (RSSI: "));
+        Serial.print(radio.getRSSI()); // print RSSI (Received Signal Strength Indicator)
+        Serial.print(F(" dBm, SNR: "));
+        Serial.print(radio.getSNR()); // print SNR (Signal-to-Noise Ratio)
+        Serial.println(F(" dB)"));
+
+        return receive_buf;
     }
+
+    return NULL;
 }

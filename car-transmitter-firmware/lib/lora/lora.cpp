@@ -7,17 +7,25 @@
 SX1262 radio = new Module(RADIO_CS_PIN, RADIO_DIO1_PIN, RADIO_RST_PIN, RADIO_BUSY_PIN);
 
 #define SMV_SYNC_WORD 0xB4
+#define SEND_TIMEOUT 100 * 1000; // In microns
 
 // save transmission states between loops
 int transmissionState = RADIOLIB_ERR_NONE;
 
-// flag to indicate that a packet was sent or received
-volatile bool operationDone = false;
+// flag to indicate that a packet was sent, defaults to true because we want to make sure no transmission is in progress to start another one
+volatile bool transmittedFlag = true;
 
+// this function is called when a complete packet
+// is transmitted by the module
+// IMPORTANT: this function MUST be 'void' type
+//            and MUST NOT have any arguments!
+#if defined(ESP8266) || defined(ESP32)
+ICACHE_RAM_ATTR
+#endif
 void setFlag(void)
 {
-    // we sent or received a packet, set the flag
-    operationDone = true;
+    // we sent a packet, set the flag
+    transmittedFlag = true;
 }
 
 void radio_setup()
@@ -38,39 +46,39 @@ void radio_setup()
         while (true)
             ;
     }
+
+    // set the function that will be called
+    // when packet transmission is finished
+    radio.setIrqAction(setFlag);
 }
 
-// Blocking
-boolean radio_send(data_packet *data)
+// Non-blocking
+// NOT using the log() function in here because that sends logs over lora and would cause a loop
+void radio_send(const uint8_t *data, size_t len)
 {
-
-    Serial.print(F("[LORA] transmitting... "));
-
-    int state = radio.transmit((uint8_t *)data, sizeof(*data), 0);
-
-    if (state == RADIOLIB_ERR_NONE)
+    // Checking the previous transmission, if it was been sent
+    long long time = micros() + SEND_TIMEOUT;
+    while (!transmittedFlag)
     {
-        // the packet was successfully transmitted
-        Serial.println(F("success!"));
-        return true;
-    }
-    else if (state == RADIOLIB_ERR_PACKET_TOO_LONG)
-    {
-        // the supplied packet was longer than 256 bytes
-        Serial.println(F("too long!"));
-        return false;
-    }
-    else if (state == RADIOLIB_ERR_TX_TIMEOUT)
-    {
-        // timeout occured while transmitting packet
-        Serial.println(F("timeout!"));
-        return false;
-    }
-    else
+        if (micros() > time)
+        {
+            Serial.println(F("[LORA] Error: timeout on previous transmission"));
+            return;
+        }
+    };
+
+    // reset flag and log any errors
+    transmittedFlag = false;
+    radio.finishTransmit();
+    if (transmissionState != RADIOLIB_ERR_NONE)
     {
         // some other error occurred
-        Serial.print(F("failed, code "));
-        Serial.println(state);
-        return false;
+        Serial.print(F("[LORA] Error: failed, code "));
+        Serial.println(transmissionState);
     }
+
+    Serial.println(F("[LORA] transmitting... "));
+
+    transmissionState = radio.startTransmit(data, len, 0);
+    // We do not know the status of the transmission until the transmitFlag is set to true
 }

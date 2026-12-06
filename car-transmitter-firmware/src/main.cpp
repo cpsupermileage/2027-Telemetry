@@ -2,6 +2,7 @@
 #include "vesc.h"
 #include "hall.h"
 #include "lora.h"
+#include "logger.h"
 
 #define MAX_PACKETS_PER_SECOND 20
 
@@ -11,12 +12,15 @@ void setup()
 
     delay(1000);
 
+    radio_setup(); // Set up radio first so other errors will be logged over lora
+    delay(500);
     vesc_setup();
     hall_setup();
-    radio_setup();
 
     pinMode(LED_BUILTIN, OUTPUT);
     digitalWrite(LED_BUILTIN, HIGH); // LOW turns the light on, HIGH turns it off
+
+    log(F("===== Finished Setup ====="));
 }
 
 unsigned long time_prev = 0;
@@ -43,7 +47,13 @@ void loop()
     // TODO update bluetooth
 
     // Send it all away
-    radio_send(&data);
+    // convert to hex string
+    char hex_str[sizeof(data_packet) + 1];
+    char *p = hex_str;
+    for (int i = 0; i < sizeof(data_packet); i++)
+        p += sprintf(p, "%02X", ((unsigned char *)&data)[i]);
+    // Log and send over radio
+    log("[DATA]: %s\n", hex_str);
 
     // Wait for next process
     delayMicroseconds((1000 * 1000 / MAX_PACKETS_PER_SECOND) - (micros() - time_start));

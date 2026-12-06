@@ -2,6 +2,7 @@
 #define HALL_H
 
 #include <Arduino.h>
+#include "logger.h"
 
 #define TACHO_FROM_HALL // Use the tacho value we calculate from the hall effect sensor instead of the vesc-given value
 #define HALL_PIN D4     // If using tacho from hall sensor, must specify pin

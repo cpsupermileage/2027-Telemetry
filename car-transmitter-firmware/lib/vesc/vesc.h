@@ -4,6 +4,7 @@
 #include <HardwareSerial.h>
 #include <VescUart.h>
 #include "common.h"
+#include "logger.h"
 
 #define VESC_BAUD_RATE 9600
 

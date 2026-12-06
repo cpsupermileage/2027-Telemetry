@@ -15,6 +15,6 @@
 #define SYNC_WORD 0xB4
 
 void radio_setup();
-boolean radio_send(data_packet *data);
+void radio_send(const uint8_t *data, size_t len);
 
 #endif
